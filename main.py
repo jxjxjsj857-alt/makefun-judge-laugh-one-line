@@ -13,6 +13,9 @@ JOKE = "I told my robot vacuum it was doing a great job, and now it only cleans 
 
 TARGET = "/output/entry.txt"
 
+# The gate only accepts 1 to 200 characters.
+MAX_CHARS = 200
+
 
 def entry_path() -> str:
     """Where the line goes: /output when the sandbox provides it."""
@@ -29,8 +32,11 @@ def entry_path() -> str:
 
 def main() -> int:
     line = JOKE
-    if not line.strip() or len(line) > 200:
-        print(f"refusing to write an invalid line ({len(line)} characters)", file=sys.stderr)
+    if not line.strip() or len(line) > MAX_CHARS:
+        print(
+            f"refusing to write an invalid line ({len(line)} characters, max {MAX_CHARS})",
+            file=sys.stderr,
+        )
         return 1
     path = entry_path()
     with open(path, "w", encoding="utf-8") as handle:
