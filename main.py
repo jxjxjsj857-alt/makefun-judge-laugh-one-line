@@ -1,43 +1,48 @@
 #!/usr/bin/env python3
-"""Make the Judge Laugh in One Line — make.fun bounty
-u-email-baru-make-the-judge-laugh-in-one-line-791ccb21.
+"""Make the Judge Laugh in One Line (make.fun).
 
-Writes a single funny line (<= 200 characters) to /output/entry.txt.
-No input, no network, no dependencies: just the joke.
+Bounty: u-email-baru-make-the-judge-laugh-in-one-line-791ccb21.
+The program writes one funny line, at most 200 characters, to
+/output/entry.txt. No input, no network, no third-party code.
 """
 
 import os
+import sys
 
-LINE = "I told my robot vacuum it was doing a great job, and now it only cleans when someone's watching."
+JOKE = "I told my robot vacuum it was doing a great job, and now it only cleans when someone's watching."
+
+TARGET = "/output/entry.txt"
 
 
-def main() -> None:
-    # The gate only accepts UTF-8 text of 1 to 200 characters, not only
-    # whitespace. Fail loudly instead of writing an entry that cannot win.
-    if not LINE.strip() or len(LINE) > 200:
-        raise SystemExit(f"Line must be 1-200 characters, got {len(LINE)}.")
-
-    out_dir = "/output"
+def entry_path() -> str:
+    """Where the line goes: /output when the sandbox provides it."""
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(LINE)
+        os.makedirs("/output", exist_ok=True)
+        return TARGET
     except OSError:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "entry.txt")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(LINE)
+        local = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "output", "entry.txt"
+        )
+        os.makedirs(os.path.dirname(local), exist_ok=True)
+        return local
 
-    # Read back and confirm the file holds exactly the line, so a partial
-    # or failed write cannot pass silently.
-    with open(path, encoding="utf-8") as f:
-        written = f.read()
-    if written != LINE:
-        raise SystemExit("Wrote entry.txt but its content differs.")
-    print(LINE)
-    print(f"({len(LINE)} characters)")
+
+def main() -> int:
+    line = JOKE
+    if not line.strip() or len(line) > 200:
+        print(f"refusing to write an invalid line ({len(line)} characters)", file=sys.stderr)
+        return 1
+    path = entry_path()
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(line)
+    with open(path, encoding="utf-8") as handle:
+        saved = handle.read()
+    if saved != line:
+        print("entry.txt does not hold the line I wrote", file=sys.stderr)
+        return 1
+    print(f"{line} ({len(line)} characters)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
